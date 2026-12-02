@@ -70,7 +70,11 @@ def parse(xml_bytes):
         yield vid, title, link, dt
 
 
+SEND_FAILS = 0
+
+
 def send(text):
+    global SEND_FAILS
     if DRY:
         print("  [DRY] ->", text.replace("\n", " | "))
         return True
@@ -86,14 +90,25 @@ def send(text):
                 time.sleep(5)
                 continue
             print("  ! Telegram:", e.code, e.read()[:200])
+            if e.code in (400, 401, 403, 404):
+                print("❌ Telegram отклонил запрос: неверный BOT_TOKEN или CHAT_ID в секретах GitHub.")
+                sys.exit(1)
+            SEND_FAILS += 1
             return False
         except Exception as e:
             print("  ! Telegram:", e)
         time.sleep(2)
+    SEND_FAILS += 1
     return False
 
 
 def main():
+    if os.environ.get("GITHUB_ACTIONS") == "true" and not (BOT_TOKEN and CHAT_ID):
+        missing = [n for n, v in (("BOT_TOKEN", BOT_TOKEN), ("CHAT_ID", CHAT_ID)) if not v]
+        print("❌ ОШИБКА: не найдены секреты: " + ", ".join(missing))
+        print("Settings → Secrets and variables → Actions → вкладка Secrets → New repository secret")
+        print("Имена должны быть точно: BOT_TOKEN и CHAT_ID (заглавными, без пробелов).")
+        sys.exit(1)
     first_run = not os.path.exists(SEEN_FILE)
     state = {} if first_run else json.load(open(SEEN_FILE, encoding="utf-8"))
     if isinstance(state, list):          # старый формат seen.json
@@ -169,6 +184,9 @@ def main():
     json.dump({"ids": seen[-5000:], "feeds": sorted(known_feeds)},
               open(SEEN_FILE, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Готово. Отправлено: {len(to_send)}. DRY={DRY}")
+    if SEND_FAILS:
+        print(f"❌ Telegram не принял {SEND_FAILS} сообщ. Проверьте BOT_TOKEN и CHAT_ID в секретах.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
