@@ -18,6 +18,7 @@ NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/sche
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 CHAT_ID = os.environ.get("CHAT_ID", "").strip()
 DRY = os.environ.get("DRY_RUN") == "1" or not (BOT_TOKEN and CHAT_ID)
+MANUAL = os.environ.get("MANUAL", "").lower() == "true"   # ручной запуск -> всегда отчёт
 
 
 def read_lines(name):
@@ -103,33 +104,36 @@ def main():
     inc, exc = load_keywords()
     now = datetime.now(timezone.utc)
 
-    to_send = []
+    to_send, matched_all, ok_feeds, failed = [], [], 0, []
     feeds = load_feeds()
     for name, url, mode in feeds:
         raw = fetch(url)
         if not raw:
+            failed.append(name)
             continue
         try:
             items = list(parse(raw))
         except ET.ParseError as e:
             print(f"{name}: ошибка XML {e}")
+            failed.append(name)
             continue
+        ok_feeds += 1
         new = 0
         is_new_feed = first_run or url not in known_feeds
         max_age = timedelta(hours=FIRST_RUN_HOURS) if is_new_feed else timedelta(days=MAX_AGE_DAYS)
         known_feeds.add(url)
         for vid, title, link, dt in items:
+            t = title.casefold()
+            ok = (now - dt <= timedelta(days=MAX_AGE_DAYS)
+                  and not any(x in t for x in exc)
+                  and not (SKIP_SHORTS and ("/shorts/" in link or "#shorts" in t))
+                  and (mode == "all" or any(k in t for k in inc)))
+            if ok:
+                matched_all.append((dt, name, title, link))
             if vid in seen_set:
                 continue
             seen.append(vid); seen_set.add(vid)
-            t = title.casefold()
-            if now - dt > max_age:
-                continue
-            if any(x in t for x in exc):
-                continue
-            if SKIP_SHORTS and ("/shorts/" in link or "#shorts" in t):
-                continue
-            if mode != "all" and not any(k in t for k in inc):
+            if now - dt > max_age or not ok:
                 continue
             to_send.append((dt, name, title, link)); new += 1
         print(f"{name}: {len(items)} в ленте, к отправке {new}" + (" (новый канал)" if is_new_feed and not first_run else ""))
@@ -147,6 +151,20 @@ def main():
         text = f"🎬 {title}\n📺 {name} · 📅 {dt.astimezone(MSK):%d.%m %H:%M} МСК\n{link}"
         send(text)
         time.sleep(1)
+
+    if MANUAL:
+        last3 = sorted(matched_all)[-3:][::-1]
+        rep = (f"🧪 Ручная проверка\n"
+               f"✅ Каналов проверено: {ok_feeds} из {len(feeds)}\n"
+               f"🆕 Новых видео сейчас: {len(to_send)}\n"
+               f"📦 Подходящих за {MAX_AGE_DAYS} дней: {len(matched_all)}")
+        if failed:
+            rep += "\n⚠️ Не ответили: " + ", ".join(failed)
+        if last3:
+            rep += "\n\nПоследние подходящие:"
+            for dt, name, title, link in last3:
+                rep += f"\n\n• {title[:100]}\n  {name} · {dt.astimezone(MSK):%d.%m %H:%M}\n  {link}"
+        send(rep)
 
     json.dump({"ids": seen[-5000:], "feeds": sorted(known_feeds)},
               open(SEEN_FILE, "w", encoding="utf-8"), ensure_ascii=False)
