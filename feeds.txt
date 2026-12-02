@@ -1,0 +1,20 @@
+# Формат:  Название | RSS-ссылка | режим
+# режим: filter = только видео с ключевыми словами; all = присылать всё (каналы, где всё - реклама)
+# Чтобы добавить канал - новая строка. Чтобы отключить - поставьте # в начале строки.
+
+# JP трейлеры / аниме PV
+Netflix Japan    | https://www.youtube.com/feeds/videos.xml?channel_id=UCv2ejD5B1xOYtGB2cf80B8g | filter
+TOHO animation   | https://www.youtube.com/feeds/videos.xml?channel_id=UC14Yc2Qv92DMuyNRlHvpo2Q | filter
+Aniplex          | https://www.youtube.com/feeds/videos.xml?channel_id=UC14QT5j2nQI8lKBCGtrrBQA | filter
+KADOKAWAanime    | https://www.youtube.com/feeds/videos.xml?channel_id=UCY5fcqgSrQItPAX_Z5Frmwg | filter
+MAPPA            | https://www.youtube.com/feeds/videos.xml?channel_id=UCjfAEJZdfbIjVHdo5yODfyQ | filter
+
+# JP реклама (CM)
+SoftBank         | https://www.youtube.com/feeds/videos.xml?channel_id=UCcMKfz1n6L6erIlyyowlOOA | filter
+Suntory          | https://www.youtube.com/feeds/videos.xml?channel_id=UCyhBnB7_27lhyaYgjCf9Z4g | all
+
+# TH
+Netflix Thailand | https://www.youtube.com/feeds/videos.xml?channel_id=UCMw2QZuFUZxfFAFZ0hOLrZg | filter
+GMMTV            | https://www.youtube.com/feeds/videos.xml?channel_id=UC8BzJM6_VbZTdiNLD4R1jxQ | filter
+Ch3Thailand      | https://www.youtube.com/feeds/videos.xml?channel_id=UC48h7Dst_hX82HxOf3xJw_w | filter
+Workpoint        | https://www.youtube.com/feeds/videos.xml?channel_id=UC3ZkCd7XtUREnjjt3cyY_gg | filter

@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""YouTube RSS -> Telegram монитор (JP/TH трейлеры и реклама).
+Секреты берутся из переменных окружения BOT_TOKEN и CHAT_ID.
+Запуск без секретов или с DRY_RUN=1 - только печать в консоль."""
+import json, os, sys, time, urllib.request, urllib.parse
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEEN_FILE = os.path.join(HERE, "seen.json")
+MAX_AGE_DAYS = 30          # не старше 30 дней
+FIRST_RUN_HOURS = 24       # при первом запуске прислать только последние 24 ч
+SKIP_SHORTS = True         # True = не присылать вертикальные Shorts; False = присылать
+MAX_MSGS_PER_RUN = 20      # защита от спама
+MSK = timezone(timedelta(hours=3))
+NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+CHAT_ID = os.environ.get("CHAT_ID", "").strip()
+DRY = os.environ.get("DRY_RUN") == "1" or not (BOT_TOKEN and CHAT_ID)
+
+
+def read_lines(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return [l.strip() for l in f if l.strip() and not l.strip().startswith("#")]
+
+
+def load_feeds():
+    feeds = []
+    for line in read_lines("feeds.txt"):
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) >= 2:
+            feeds.append((parts[0], parts[1], (parts[2] if len(parts) > 2 else "filter").lower()))
+    return feeds
+
+
+def load_keywords():
+    inc, exc = [], []
+    for w in read_lines("keywords.txt"):
+        (exc if w.startswith("-") else inc).append(w.lstrip("-").casefold())
+    return inc, exc
+
+
+def fetch(url, tries=3):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read()
+        except Exception as e:
+            if i == tries - 1:
+                print(f"  ! ошибка загрузки: {e}")
+            time.sleep(2)
+    return None
+
+
+def parse(xml_bytes):
+    root = ET.fromstring(xml_bytes)
+    for e in root.findall("a:entry", NS):
+        vid = e.findtext("yt:videoId", default="", namespaces=NS)
+        title = e.findtext("a:title", default="", namespaces=NS)
+        pub = e.findtext("a:published", default="", namespaces=NS)
+        link_el = e.find("a:link", NS)
+        link = link_el.get("href") if link_el is not None else f"https://www.youtube.com/watch?v={vid}"
+        try:
+            dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        yield vid, title, link, dt
+
+
+def send(text):
+    if DRY:
+        print("  [DRY] ->", text.replace("\n", " | "))
+        return True
+    data = urllib.parse.urlencode({"chat_id": CHAT_ID, "text": text}).encode()
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(url, data=data, timeout=20) as r:
+                if json.loads(r.read()).get("ok"):
+                    return True
+        except urllib.error.HTTPError as e:
+            if e.code == 429:          # Telegram просит подождать
+                time.sleep(5)
+                continue
+            print("  ! Telegram:", e.code, e.read()[:200])
+            return False
+        except Exception as e:
+            print("  ! Telegram:", e)
+        time.sleep(2)
+    return False
+
+
+def main():
+    first_run = not os.path.exists(SEEN_FILE)
+    seen = [] if first_run else json.load(open(SEEN_FILE, encoding="utf-8"))
+    seen_set = set(seen)
+    inc, exc = load_keywords()
+    now = datetime.now(timezone.utc)
+    max_age = timedelta(hours=FIRST_RUN_HOURS) if first_run else timedelta(days=MAX_AGE_DAYS)
+
+    to_send = []
+    feeds = load_feeds()
+    for name, url, mode in feeds:
+        raw = fetch(url)
+        if not raw:
+            continue
+        try:
+            items = list(parse(raw))
+        except ET.ParseError as e:
+            print(f"{name}: ошибка XML {e}")
+            continue
+        new = 0
+        for vid, title, link, dt in items:
+            if vid in seen_set:
+                continue
+            seen.append(vid); seen_set.add(vid)
+            t = title.casefold()
+            if now - dt > max_age:
+                continue
+            if any(x in t for x in exc):
+                continue
+            if SKIP_SHORTS and ("/shorts/" in link or "#shorts" in t):
+                continue
+            if mode != "all" and not any(k in t for k in inc):
+                continue
+            to_send.append((dt, name, title, link)); new += 1
+        print(f"{name}: {len(items)} в ленте, к отправке {new}")
+
+    to_send.sort()                       # старые -> новые
+    if len(to_send) > MAX_MSGS_PER_RUN:
+        print(f"Слишком много ({len(to_send)}), отправляю последние {MAX_MSGS_PER_RUN}")
+        to_send = to_send[-MAX_MSGS_PER_RUN:]
+
+    if first_run:
+        send(f"✅ Мониторинг JP/TH запущен\nКаналов: {len(feeds)} · проверка каждые 15 мин\n"
+             f"Сейчас пришлю подходящие видео за последние {FIRST_RUN_HOURS} ч.")
+
+    for dt, name, title, link in to_send:
+        text = f"🎬 {title}\n📺 {name} · 📅 {dt.astimezone(MSK):%d.%m %H:%M} МСК\n{link}"
+        send(text)
+        time.sleep(1)
+
+    json.dump(seen[-3000:], open(SEEN_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"Готово. Отправлено: {len(to_send)}. DRY={DRY}")
+
+
+if __name__ == "__main__":
+    main()
