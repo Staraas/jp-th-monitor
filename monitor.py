@@ -11,7 +11,7 @@ SEEN_FILE = os.path.join(HERE, "seen.json")
 MAX_AGE_DAYS = 30          # не старше 30 дней
 FIRST_RUN_HOURS = 24       # при первом запуске прислать только последние 24 ч
 SKIP_SHORTS = True         # True = не присылать вертикальные Shorts; False = присылать
-MAX_MSGS_PER_RUN = 20      # защита от спама
+MAX_MSGS_PER_RUN = 25      # защита от спама
 MSK = timezone(timedelta(hours=3))
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
@@ -94,11 +94,14 @@ def send(text):
 
 def main():
     first_run = not os.path.exists(SEEN_FILE)
-    seen = [] if first_run else json.load(open(SEEN_FILE, encoding="utf-8"))
+    state = {} if first_run else json.load(open(SEEN_FILE, encoding="utf-8"))
+    if isinstance(state, list):          # старый формат seen.json
+        state = {"ids": state, "feeds": []}
+    seen = state.get("ids", [])
+    known_feeds = set(state.get("feeds", []))
     seen_set = set(seen)
     inc, exc = load_keywords()
     now = datetime.now(timezone.utc)
-    max_age = timedelta(hours=FIRST_RUN_HOURS) if first_run else timedelta(days=MAX_AGE_DAYS)
 
     to_send = []
     feeds = load_feeds()
@@ -112,6 +115,9 @@ def main():
             print(f"{name}: ошибка XML {e}")
             continue
         new = 0
+        is_new_feed = first_run or url not in known_feeds
+        max_age = timedelta(hours=FIRST_RUN_HOURS) if is_new_feed else timedelta(days=MAX_AGE_DAYS)
+        known_feeds.add(url)
         for vid, title, link, dt in items:
             if vid in seen_set:
                 continue
@@ -126,7 +132,7 @@ def main():
             if mode != "all" and not any(k in t for k in inc):
                 continue
             to_send.append((dt, name, title, link)); new += 1
-        print(f"{name}: {len(items)} в ленте, к отправке {new}")
+        print(f"{name}: {len(items)} в ленте, к отправке {new}" + (" (новый канал)" if is_new_feed and not first_run else ""))
 
     to_send.sort()                       # старые -> новые
     if len(to_send) > MAX_MSGS_PER_RUN:
@@ -142,7 +148,8 @@ def main():
         send(text)
         time.sleep(1)
 
-    json.dump(seen[-3000:], open(SEEN_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({"ids": seen[-5000:], "feeds": sorted(known_feeds)},
+              open(SEEN_FILE, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Готово. Отправлено: {len(to_send)}. DRY={DRY}")
 
 

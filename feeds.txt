@@ -1,20 +1,53 @@
 # Формат:  Название | RSS-ссылка | режим
-# режим: filter = только видео с ключевыми словами; all = присылать всё (каналы, где всё - реклама)
-# Чтобы добавить канал - новая строка. Чтобы отключить - поставьте # в начале строки.
+# режим: filter = только видео с ключевыми словами; all = присылать всё
+# Добавить канал - новая строка. Отключить - # в начале строки.
+# Новый канал при первой проверке присылает только видео за последние 24 ч (без спама).
+# Проверено 2026-12-02: все ленты активны.
 
-# JP трейлеры / аниме PV
-Netflix Japan    | https://www.youtube.com/feeds/videos.xml?channel_id=UCv2ejD5B1xOYtGB2cf80B8g | filter
-TOHO animation   | https://www.youtube.com/feeds/videos.xml?channel_id=UC14Yc2Qv92DMuyNRlHvpo2Q | filter
-Aniplex          | https://www.youtube.com/feeds/videos.xml?channel_id=UC14QT5j2nQI8lKBCGtrrBQA | filter
-KADOKAWAanime    | https://www.youtube.com/feeds/videos.xml?channel_id=UCY5fcqgSrQItPAX_Z5Frmwg | filter
-MAPPA            | https://www.youtube.com/feeds/videos.xml?channel_id=UCjfAEJZdfbIjVHdo5yODfyQ | filter
+# ===== JP: ТРЕЙЛЕРЫ ФИЛЬМОВ / СЕРИАЛОВ =====
+Netflix Japan          | https://www.youtube.com/feeds/videos.xml?channel_id=UCv2ejD5B1xOYtGB2cf80B8g | filter
+東宝MOVIE (Toho)        | https://www.youtube.com/feeds/videos.xml?channel_id=UCTDMT3aL30noTVFgNPA9XtQ | filter
 
-# JP реклама (CM)
-SoftBank         | https://www.youtube.com/feeds/videos.xml?channel_id=UCcMKfz1n6L6erIlyyowlOOA | filter
-Suntory          | https://www.youtube.com/feeds/videos.xml?channel_id=UCyhBnB7_27lhyaYgjCf9Z4g | all
+# ===== JP: АНИМЕ (сериалы + полнометражные) =====
+TOHO animation         | https://www.youtube.com/feeds/videos.xml?channel_id=UC14Yc2Qv92DMuyNRlHvpo2Q | filter
+Aniplex                | https://www.youtube.com/feeds/videos.xml?channel_id=UC14QT5j2nQI8lKBCGtrrBQA | filter
+KADOKAWAanime          | https://www.youtube.com/feeds/videos.xml?channel_id=UCY5fcqgSrQItPAX_Z5Frmwg | filter
+MAPPA                  | https://www.youtube.com/feeds/videos.xml?channel_id=UCjfAEJZdfbIjVHdo5yODfyQ | filter
+Toei Animation         | https://www.youtube.com/feeds/videos.xml?channel_id=UCLhgIX2L5ZCaWdlaxR_oTAg | filter
+Pony Canyon Anime      | https://www.youtube.com/feeds/videos.xml?channel_id=UCb-ekPowbBlQhyt7ZXPiu5Q | filter
+Bandai Namco Filmworks | https://www.youtube.com/feeds/videos.xml?channel_id=UCQ5URCSs1f5Cz9rh-cDGxNQ | filter
+WB Japan Anime         | https://www.youtube.com/feeds/videos.xml?channel_id=UCcjqSFXBg2cGQg5r0YooMiA | filter
+Netflix Anime          | https://www.youtube.com/feeds/videos.xml?channel_id=UCBSs9x2KzSLhyyA9IKyt4YA | filter
+CoMix Wave Films       | https://www.youtube.com/feeds/videos.xml?channel_id=UCDtGuFMbIbHkBLpxUCUffxQ | filter
 
-# TH
-Netflix Thailand | https://www.youtube.com/feeds/videos.xml?channel_id=UCMw2QZuFUZxfFAFZ0hOLrZg | filter
-GMMTV            | https://www.youtube.com/feeds/videos.xml?channel_id=UC8BzJM6_VbZTdiNLD4R1jxQ | filter
-Ch3Thailand      | https://www.youtube.com/feeds/videos.xml?channel_id=UC48h7Dst_hX82HxOf3xJw_w | filter
-Workpoint        | https://www.youtube.com/feeds/videos.xml?channel_id=UC3ZkCd7XtUREnjjt3cyY_gg | filter
+# ===== МУЛЬТФИЛЬМЫ (западные студии) =====
+Disney Studio JP       | https://www.youtube.com/feeds/videos.xml?channel_id=UCCC2KYMK8Xq3Qs6WheLJJmw | filter
+Pixar                  | https://www.youtube.com/feeds/videos.xml?channel_id=UC_IRYSp4auq7hKLvziWVH6w | filter
+Illumination           | https://www.youtube.com/feeds/videos.xml?channel_id=UCq7OHvWO6Z3u-LztFdrcU-g | filter
+
+# ===== JP: РЕКЛАМА (CM) =====
+日清食品 Nissin          | https://www.youtube.com/feeds/videos.xml?channel_id=UC_Mqb6toM3tO8aAD6Q5HXvA | filter
+SoftBank               | https://www.youtube.com/feeds/videos.xml?channel_id=UCcMKfz1n6L6erIlyyowlOOA | filter
+au (KDDI)              | https://www.youtube.com/feeds/videos.xml?channel_id=UCnHmD0XBFFMnA3zhL85zL3g | filter
+UQ mobile              | https://www.youtube.com/feeds/videos.xml?channel_id=UCzQYLTxCoPdA2P6F1C3CXrg | filter
+Y!mobile               | https://www.youtube.com/feeds/videos.xml?channel_id=UC4vApM9Wa1T_4QDCRgD7WhA | filter
+Suntory                | https://www.youtube.com/feeds/videos.xml?channel_id=UCyhBnB7_27lhyaYgjCf9Z4g | all
+Asahi                  | https://www.youtube.com/feeds/videos.xml?channel_id=UCsqyXuphJN_Msxuik8QOW5Q | filter
+Sapporo                | https://www.youtube.com/feeds/videos.xml?channel_id=UCxk7Uix7tmX2wmL7ChHYFfQ | filter
+Kirin                  | https://www.youtube.com/feeds/videos.xml?channel_id=UCDZBb4YZ7K3huBHIcR4wGKg | filter
+Lotte                  | https://www.youtube.com/feeds/videos.xml?channel_id=UCc2DqW4cAKj2VSIzIPvU8IA | filter
+Meiji                  | https://www.youtube.com/feeds/videos.xml?channel_id=UCs-P6h5WweX-O6iMWmwEOiA | filter
+Otsuka (Pocari)        | https://www.youtube.com/feeds/videos.xml?channel_id=UCOgqmqpvV9wIjcXbhb6Ee6Q | filter
+McDonald's JP          | https://www.youtube.com/feeds/videos.xml?channel_id=UChqSIUxTWurwjobZ9X0frtg | filter
+Shiseido               | https://www.youtube.com/feeds/videos.xml?channel_id=UCrgHdSQWAXEv1QZpzgrJHnA | filter
+Honda                  | https://www.youtube.com/feeds/videos.xml?channel_id=UC74rufV9sOK7FbiOuGAUfBA | filter
+UNIQLO                 | https://www.youtube.com/feeds/videos.xml?channel_id=UCvm-1tfv4nk4dz_EHeRGbXw | filter
+Nintendo JP            | https://www.youtube.com/feeds/videos.xml?channel_id=UCkH3CcMfqww9RsZvPRPkAJA | filter
+KINCHO (юмор, редко)   | https://www.youtube.com/feeds/videos.xml?channel_id=UCXD7Nucbejxe4Qt8nAP2_6g | filter
+AC Japan (соц. реклама)| https://www.youtube.com/feeds/videos.xml?channel_id=UCw-9FKYHsApQuCk7Wmturbg | filter
+
+# ===== TH =====
+Netflix Thailand       | https://www.youtube.com/feeds/videos.xml?channel_id=UCMw2QZuFUZxfFAFZ0hOLrZg | filter
+GMMTV                  | https://www.youtube.com/feeds/videos.xml?channel_id=UC8BzJM6_VbZTdiNLD4R1jxQ | filter
+Ch3Thailand            | https://www.youtube.com/feeds/videos.xml?channel_id=UC48h7Dst_hX82HxOf3xJw_w | filter
+Workpoint              | https://www.youtube.com/feeds/videos.xml?channel_id=UC3ZkCd7XtUREnjjt3cyY_gg | filter
